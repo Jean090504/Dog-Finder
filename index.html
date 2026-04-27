@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeria Canina 🐾</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        nunito: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script src="./script.js" defer></script>
+</head>
+<body class="bg-slate-50 text-gray-800 min-h-screen flex justify-center font-nunito">
+    
+    <main class="w-full max-w-6xl p-4 md:p-8 flex flex-col items-center">
+        
+        <header class="text-center mb-8 md:mb-10 mt-4 md:mt-0">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-800 mb-2">Dog Finder 🐾</h1>
+            <p class="text-base md:text-lg text-slate-500">Descubra fotos incríveis da sua raça favorita!</p>
+        </header>
+
+        <div class="flex flex-col sm:flex-row gap-3 md:gap-4 w-full max-w-2xl mb-10 md:mb-12">
+            <input 
+                type="text" 
+                placeholder="Digite uma raça (ex: pug)..." 
+                id="raca" 
+                autocomplete="off"
+                class="flex-1 px-5 py-3 md:px-6 md:py-4 border-2 border-slate-200 rounded-full text-base md:text-lg outline-none transition-all duration-300 shadow-sm focus:border-rose-400 focus:shadow-[0_4px_12px_rgba(251,113,133,0.2)]"
+            >
+            <button 
+                id="btn-buscar"
+                class="w-full sm:w-auto px-6 py-3 md:px-8 md:py-4 bg-rose-400 text-white rounded-full text-base md:text-lg font-extrabold transition-all duration-300 shadow-md hover:bg-rose-500 hover:-translate-y-1 hover:shadow-lg"
+            >
+                BUSCAR
+            </button>
+        </div>
+
+        <p id="mensagem-status" class="hidden text-lg md:text-xl font-semibold text-rose-400 mb-8 text-center">
+            Buscando cachorrinhos... 🐶
+        </p>
+
+        <div 
+            id="container-galeria" 
+            class="grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-6 w-full"
+        >
+            </div>
+    </main>
+
+</body>
+</html>

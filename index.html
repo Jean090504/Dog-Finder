@@ -3,71 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Galeria Canina 🐾</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <title>Dog Finder 🐾</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-    
     <script src="https://cdn.tailwindcss.com"></script>
-    
     <script>
         tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        nunito: ['Nunito', 'sans-serif'],
-                    }
-                }
-            }
+            theme: { extend: { fontFamily: { nunito: ['Nunito', 'sans-serif'] } } }
         }
     </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-anim { animation: fadeIn 0.6s ease-out forwards; }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
+        #container-galeria {
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-anim {
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s;
+        }
+    </style>
     <script src="./script.js" defer></script>
 </head>
-<body class="bg-slate-50 text-gray-800 min-h-screen flex justify-center font-nunito">
+<body class="bg-slate-50 text-gray-800 min-h-screen font-nunito selection:bg-rose-100">
     
-    <main class="w-full max-w-6xl p-4 md:p-8 flex flex-col items-center">
+    <main class="w-full max-w-6xl p-4 md:p-8 mx-auto flex flex-col items-center">
         
-        <header class="text-center mb-8 md:mb-10 mt-4 md:mt-0">
-            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-800 mb-2">Dog Finder 🐾</h1>
-            <p class="text-base md:text-lg text-slate-500">Descubra fotos incríveis da sua raça favorita!</p>
+        <header class="text-center mb-12 space-y-4">
+            <h1 class="text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-amber-500 tracking-tighter ">Dog Finder</h1>
+            <p class="text-xl text-slate-400">Descubra o mundo dos cães com elegância.</p>
         </header>
-
-        <div class="flex flex-col sm:flex-row gap-3 md:gap-4 w-full max-w-2xl mb-10 md:mb-12 relative">
-            
-            <div class="relative flex-1 w-full">
-                <input 
-                    type="text" 
-                    placeholder="Digite uma raça (ex: pug)..." 
-                    id="raca" 
-                    autocomplete="off"
-                    class="w-full px-5 py-3 md:px-6 md:py-4 border-2 border-slate-200 rounded-full text-base md:text-lg outline-none transition-all duration-300 shadow-sm focus:border-rose-400 focus:shadow-[0_4px_12px_rgba(251,113,133,0.2)]">
-                
-                <ul 
-                    id="sugestoes-custom" 
-                    class="hidden absolute z-10 w-full bg-white border border-slate-200 shadow-xl rounded-2xl mt-2 max-h-60 overflow-y-auto">
-                </ul>
-            </div>
-
-            <button 
-                id="btn-buscar"
-                class="w-full sm:w-auto px-6 py-3 md:px-8 md:py-4 bg-rose-400 text-white rounded-full text-base md:text-lg font-extrabold transition-all duration-300 shadow-md hover:bg-rose-500 hover:-translate-y-1 hover:shadow-lg"
-            >
-                BUSCAR
-            </button>
+        
+        <div id="info-raca" class="hidden w-full max-w-3xl mb-12 p-8 bg-white/50 backdrop-blur-xl border border-white/50 rounded-3xl shadow-2xl">
+            <h2 id="nome-raca" class="text-4xl font-bold text-slate-800 mb-4 capitalize"></h2>
+            <p id="desc-raca" class="text-slate-600 leading-relaxed italic"></p>
         </div>
 
-        <p id="mensagem-status" class="hidden text-lg md:text-xl font-semibold text-rose-400 mb-8 text-center">
-            Buscando cachorrinhos... 🐶
-        </p>
+        <div class="w-full max-w-3xl mb-12">
+            <div class="flex flex-col md:flex-row gap-3 relative">
+                <div class="relative flex-1">
+                    <input 
+                        type="text" 
+                        placeholder="Qual raça você procura?" 
+                        id="raca" 
+                        autocomplete="off"
+                        class="w-full pl-7 pr-5 py-4 border-2 border-slate-200 rounded-2xl text-lg outline-none transition-all focus:border-rose-400 focus:ring-4 focus:ring-rose-100 shadow-sm"
+                    >
+                    <ul id="sugestoes-custom" class="hidden absolute z-20 w-full bg-white border border-slate-200 shadow-2xl rounded-2xl mt-2 max-h-72 overflow-y-auto backdrop-blur-sm bg-white/95"></ul>
+                </div>
 
-        <div 
-            id="container-galeria" 
-            class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6 w-full"
-        >
+                <div class="flex gap-2">
+                    <button id="btn-buscar" class="flex-1 md:flex-none px-8 py-4 bg-rose-500 text-white rounded-2xl font-bold transition-all hover:bg-rose-600 active:scale-95 shadow-lg shadow-rose-200">
+                        BUSCAR
+                    </button>
+                    <button id="btn-random" title="Me surpreenda!" class="px-5 py-4 bg-slate-800 text-white rounded-2xl transition-all hover:bg-slate-900 active:scale-95 shadow-lg shadow-slate-200">
+                        🎲
+                    </button>
+                </div>
             </div>
-    </main>
+            <p id="mensagem-status" class="mt-4 text-center font-semibold text-rose-500 min-h-[1.5rem]"></p>
+        </div>
 
+        <div id="container-galeria" class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 w-full"></div>
+    </main>
 </body>
 </html>

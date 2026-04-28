@@ -1,39 +1,33 @@
 /***************************************************************************************
- * Objetivo: Integração com API de Cachorro
+ * Objetivo: Integração com API de Cachorro (Versão Clean & Pinterest)
  * Autor:    Jean Costa 
- * Data:     27/04/2026
  **************************************************************************************/
 
 'use strict'
 
+// Cache global para evitar múltiplas requisições da lista de raças
+let listaRacasCache = []
 
 const getTodasAsRacas = async () => {
+    if (listaRacasCache.length > 0) return listaRacasCache
+
     try {
-        const url = 'https://dog.ceo/api/breeds/list/all'
-        const response = await fetch(url)
+        const response = await fetch('https://dog.ceo/api/breeds/list/all')
         const data = await response.json()
-
         const racasObj = data.message
-        const listaRacas = []
-
-        // A API retorna um objeto onde a chave é a raça e o valor é um array de sub-raças.
-        // ex: ['poodle', 'french bulldog'])
+        const lista = []
 
         for (const raca in racasObj) {
-            const subRacas = racasObj[raca]
-
-            if (subRacas.length == 0) {
-                listaRacas.push(raca)
+            if (racasObj[raca].length === 0) {
+                lista.push(raca)
             } else {
-                // Se tem sub-raça (ex: bulldog), junta o nome (ex: french bulldog)
-                subRacas.forEach(subRaca => {
-                    listaRacas.push(`${subRaca} ${raca}`)
-                })
+                racasObj[raca].forEach(subRaca => lista.push(`${subRaca} ${raca}`))
             }
         }
-        return listaRacas
+        listaRacasCache = lista
+        return lista
     } catch (error) {
-        console.error("Erro ao buscar a lista de raças: ", error)
+        console.error("Erro ao carregar raças:", error)
         return []
     }
 }
@@ -41,106 +35,106 @@ const getTodasAsRacas = async () => {
 const configurarAutocomplete = async () => {
     const inputRaca = document.getElementById('raca')
     const dropdown = document.getElementById('sugestoes-custom')
-    
-    // Busca as raças na API uma única vez
-    const racasDisponiveis = await getTodasAsRacas()
+    const racas = await getTodasAsRacas()
 
-    // Função que desenha a lista com base no que foi digitado
-    const renderizarLista = (textoDigitado) => {
-        // Limpa a lista atual
-        dropdown.createElement = ''
+    const filtrarEShow = (valor) => {
+        dropdown.innerHTML = ''
+        const termo = valor.toLowerCase().trim()
         
-        // Filtra as raças que contêm o texto digitado
-        const racasFiltradas = racasDisponiveis.filter(raca => 
-            raca.includes(textoDigitado.toLowerCase())
-        )
-
-        // Se não achar nada ou o input estiver vazio, esconde a lista
-        if (racasFiltradas.length === 0 || textoDigitado.trim() === '') {
+        if (!termo) {
             dropdown.classList.add('hidden')
             return
         }
 
-        racasFiltradas.forEach(raca => {
+        const filtradas = racas.filter(r => r.includes(termo)).slice(0, 10)
+
+        if (filtradas.length === 0) {
+            dropdown.classList.add('hidden')
+            return;
+        }
+
+        filtradas.forEach(raca => {
             const li = document.createElement('li')
+            li.className = "px-6 py-3 cursor-pointer hover:bg-rose-50 transition-colors font-semibold border-b border-slate-50 last:border-0"
             li.textContent = raca
-
-            li.className = "px-6 py-3 cursor-pointer text-slate-700 transition-colors hover:bg-rose-50 font-semibold"
-            
-            //Sugestão
-            li.addEventListener('click', () => {
+            li.onclick = () => {
                 inputRaca.value = raca
-                dropdown.classList.add('hidden') 
-                preencherGaleria()
-            })
-
+                dropdown.classList.add('hidden')
+                preencherGaleria(raca)
+            }
             dropdown.appendChild(li)
         })
-
         dropdown.classList.remove('hidden')
     }
 
-    inputRaca.addEventListener('input', (event) => {
-        renderizarLista(event.target.value)
-    })
+    inputRaca.addEventListener('input', (e) => filtrarEShow(e.target.value))
+    
 
-    document.addEventListener('click', (event) => {
-        if (!inputRaca.contains(event.target) && !dropdown.contains(event.target)) {
-            dropdown.classList.add('hidden')
-        }
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#raca')) dropdown.classList.add('hidden')
     })
 }
 
-const getUrlFotos = async (raca) =>{
+const getFotos = async (raca) => {
+    const racaUrl = raca.toLowerCase().split(' ').reverse().join('/')
     try {
-        const racaFormatada = raca.toLowerCase().split(' ').reverse().join('/')
-
-        const url = `https://dog.ceo/api/breed/${racaFormatada}/images`
-
-        const response = await fetch(url)
-        const data = await response.json()
-
-        if (data.status == 'error') {
-            throw new Error('Raça não encontrada')
-        }
-
-        return data.message
-    } catch (error) {
-        console.error("Erro na busca: ", error)
-        return false
-    }
-    
+        const res = await fetch(`https://dog.ceo/api/breed/${racaUrl}/images`)
+        const data = await res.json()
+        return data.status === 'success' ? data.message : false
+    } catch (e) { return false }
 }
 
-const criarFoto = (urlFoto) => {
-    const card = document.createElement('div')
-    card.className = "bg-white rounded-3xl overflow-hidden shadow-md transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
+const criarCard = (url) => {
+    const div = document.createElement('div')
+    div.className = "card-anim break-inside-avoid mb-6 bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl inline-block w-full"
     
-    const foto = document.createElement('img')
-    foto.src = urlFoto
-    foto.className = 'w-full h-[280px] object-cover block'
-
-    card.appendChild(foto)
+    const img = document.createElement('img')
+    img.src = url
+    img.className = "w-full h-auto block opacity-0 transition-opacity duration-500"
+    img.loading = "lazy"
     
-    return card 
+    // Mostra a foto apenas quando carregar para evitar "flicker"
+    img.onload = () => img.classList.remove('opacity-0')
+    
+    div.appendChild(img)
+    return div
 }
 
-const preencherGaleria = async () => {
+const preencherGaleria = async (racaInformada = null) => {
     const galeria = document.getElementById('container-galeria')
-    const raca = document.getElementById('raca').value
+    const status = document.getElementById('mensagem-status')
+    const input = document.getElementById('raca')
+    
+    const raca = racaInformada || input.value;
+    if (!raca) {
+        status.textContent = "Digite algo para buscar! 🐶";
+        return;
+    }
 
-    const urlFotos = await getUrlFotos(raca)
+    status.textContent = "Buscando... ✨"
+    const urls = await getFotos(raca)
 
-    if (urlFotos) {
-        const fotos = urlFotos.map(criarFoto)
-
-        galeria.replaceChildren(...fotos)
+    if (urls) {
+        status.textContent = ""
+        const cards = urls.slice(0, 24).map(criarCard)
+        galeria.replaceChildren(...cards)
     } else {
+        status.textContent = "Raça não encontrada. Tente outra! 🔎"
         galeria.replaceChildren()
-        alert('Raça não encontrada! Digite o nome em inglês!')
     }
 }
 
-document.getElementById('btn-buscar').addEventListener('click', preencherGaleria)
+// Botão Aleatório
+const buscarAleatorio = async () => {
+    const racas = await getTodasAsRacas()
+    const sorteada = racas[Math.floor(Math.random() * racas.length)]
+    document.getElementById('raca').value = sorteada
+    preencherGaleria(sorteada)
+}
+
+
+document.getElementById('btn-buscar').addEventListener('click', () => preencherGaleria())
+document.getElementById('btn-random').addEventListener('click', buscarAleatorio)
+document.getElementById('raca').addEventListener('keypress', (e) => e.key === 'Enter' && preencherGaleria())
 
 configurarAutocomplete()
